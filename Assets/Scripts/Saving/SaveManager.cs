@@ -39,6 +39,13 @@ public class SaveManager : MonoBehaviour
         }
     }
 
+    // USED FOR TESTING PURPOSES! No reason to delete save file in actual player game
+    public void DeleteSaveFile()
+    {
+        state = new SaveState();
+        Save();
+    }
+
     //Check if the bit is set, if so skin is owned
     public bool IsSkinOwned(int index){
         return (state.skinOwned & (1 << index)) != 0;

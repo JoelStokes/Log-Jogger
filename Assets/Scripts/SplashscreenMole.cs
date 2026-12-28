@@ -14,8 +14,6 @@ public class SplashscreenMole : MonoBehaviour
 
     void Start()
     {
-        //Load mole skin
-
         rigi = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
 
@@ -29,7 +27,7 @@ public class SplashscreenMole : MonoBehaviour
     void FixedUpdate()
     {
         if (!shop){
-            rigi.velocity = new Vector2(moveSpeed, 0);
+            rigi.linearVelocity = new Vector2(moveSpeed, 0);
         }
     }
 

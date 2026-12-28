@@ -29,7 +29,8 @@ public class SettingsUpdate : MonoBehaviour
             saveManager.state.musicVolume = slider.value;
 
             //IN FOR TESTING! MUST BE REMOVED BEFORE RELEASE!
-            saveManager.state.highScore = 0;
+            /*saveManager.DeleteSaveFile();
+            saveManager.state.wormCount = 9999;    // Grant worms for easier testing after save file delete*/
         } else {
             saveManager.state.sfxVolume = slider.value;
         }

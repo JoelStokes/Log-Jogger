@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
+    //User Input
     private bool touching = false;
 
     //Death Management
@@ -128,6 +129,8 @@ public class PlayerController : MonoBehaviour
     private float blueValue = 1;
     private float colorChangeSpeed = 1f;
     private SpriteRenderer spriteRenderer;
+    private ParticleSystem particleSystem;
+    public Material silverMaterial;
 
     //100m Secret Level Attributes
     private float speedMult100m = .002f;
@@ -162,10 +165,27 @@ public class PlayerController : MonoBehaviour
         }
         HandleTrail();
 
-        if (saveManager.state.currentSkin == 12){
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        particleSystem = GetComponent<ParticleSystem>();
+
+        //Set RGB, Gold, or Silver skin attributes
+        int skinValue = saveManager.state.currentSkin;
+        if (skinValue == 12){
             isRGB = true;
         }
-        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (skinValue == 10){   //Silver
+            var rend = particleSystem.GetComponent<ParticleSystemRenderer>();
+            rend.material = silverMaterial;
+            lineRenderer.startColor = new Vector4(.65f, .65f, .65f, .6f);
+            lineRenderer.endColor = new Vector4(.65f, .65f, .65f, 0);
+        } else if (skinValue == 11){    //Gold
+            lineRenderer.startColor = new Vector4(.9f, .8f, .5f, .6f);
+            lineRenderer.endColor = new Vector4(.9f, .8f, .5f, 0);
+        } else {    //All other skins need particles turned off
+            var em = particleSystem.emission;
+            em.enabled = false;
+        }
     }
 
     void Update()
@@ -228,7 +248,7 @@ public class PlayerController : MonoBehaviour
                 moveSpring = 0;
             } else {
                 anim.SetBool("Airborne", true);
-                if (rigi.velocity.y > 0){
+                if (rigi.linearVelocity.y > 0){
                     anim.SetBool("Rising", true);
                 } else {
                     anim.SetBool("Rising", false);
@@ -259,24 +279,24 @@ public class PlayerController : MonoBehaviour
                     transform.position = new Vector3(transform.position.x + slamXAdj, transform.position.y + slamYAdj, transform.position.z);
                 }
                 slamPrevY = transform.position.y;
-                rigi.velocity = new Vector2(rigi.velocity.x, slamSpeed);
+                rigi.linearVelocity = new Vector2(rigi.linearVelocity.x, slamSpeed);
             } else {
-                if (rigi.velocity.y < maxVelocity){  //??? Don't understand this
-                    rigi.velocity = new Vector2(rigi.velocity.x, maxVelocity);
+                if (rigi.linearVelocity.y < maxVelocity){  //??? Don't understand this
+                    rigi.linearVelocity = new Vector2(rigi.linearVelocity.x, maxVelocity);
                 }
                 slamPrevY = -100;   //Large arbitrary value so next slam starts fresh
             }
 
             if (moving){
                 if (moveSpring != 0){
-                    rigi.velocity = new Vector2(moveSpeed + moveSpring, rigi.velocity.y);
+                    rigi.linearVelocity = new Vector2(moveSpeed + moveSpring, rigi.linearVelocity.y);
                 } else if (onConveyor) {
-                    rigi.velocity = new Vector2(moveSpeed + conveyorSpeed, rigi.velocity.y);
+                    rigi.linearVelocity = new Vector2(moveSpeed + conveyorSpeed, rigi.linearVelocity.y);
                 } else {
-                    rigi.velocity = new Vector2(moveSpeed, rigi.velocity.y);
+                    rigi.linearVelocity = new Vector2(moveSpeed, rigi.linearVelocity.y);
                 }
             } else {
-                rigi.velocity = new Vector2(0, rigi.velocity.y);
+                rigi.linearVelocity = new Vector2(0, rigi.linearVelocity.y);
             }
         } else if (!started){
             startTimer += Time.deltaTime;
@@ -307,7 +327,7 @@ public class PlayerController : MonoBehaviour
             anim.SetTrigger("Die");
 
             rigi.isKinematic = true;
-            rigi.velocity = Vector2.zero;
+            rigi.linearVelocity = Vector2.zero;
 
             frontCollider.isTrigger = true;
             bottomCollider.isTrigger = true;
@@ -362,7 +382,7 @@ public class PlayerController : MonoBehaviour
     }
 
     private void ApplyJump(float launchForce){
-        rigi.velocity = new Vector2(rigi.velocity.x, launchForce);
+        rigi.linearVelocity = new Vector2(rigi.linearVelocity.x, launchForce);
     }
 
     private void TouchHeld(){
@@ -370,7 +390,7 @@ public class PlayerController : MonoBehaviour
             jumpHoldCounter = jumpHoldHeadHit;
         }
 
-        rigi.velocity = new Vector2(rigi.velocity.x, rigi.velocity.y + (jumpHoldModifier - (jumpHoldCounter * jumpHoldDiminish)));
+        rigi.linearVelocity = new Vector2(rigi.linearVelocity.x, rigi.linearVelocity.y + (jumpHoldModifier - (jumpHoldCounter * jumpHoldDiminish)));
 
         jumpHoldCounter++;
     }
@@ -379,10 +399,10 @@ public class PlayerController : MonoBehaviour
         RaycastHit2D raycastHit = Physics2D.BoxCast(bottomCollider.bounds.center, bottomCollider.bounds.size, 0f, Vector2.down, groundedHeight, groundLayerMask);
 
         if (raycastHit.collider != null){
-            if (raycastHit.transform.tag == "Switch" && rigi.velocity.y <= 0f){
+            if (raycastHit.transform.tag == "Switch" && rigi.linearVelocity.y <= 0f){
                 raycastHit.transform.parent.gameObject.GetComponent<SwitchController>().Pressed();
             } else if (raycastHit.transform.tag == "One-Way"){
-                if (rigi.velocity.y >= 0.1f){
+                if (rigi.linearVelocity.y >= 0.1f){
                     return false;
                 }
             } else if (isSlamming && (raycastHit.transform.tag == "Breakable" || raycastHit.transform.tag == "Machine")){
@@ -605,8 +625,8 @@ public class PlayerController : MonoBehaviour
     //Check for rare ghost collision between two equal height boxColliders on mole feet preventing forward movement
     //Also checks for rare edge stuck bug where all movement halts, forcing player forward very slightly for a different collision check
     private void OnCollisionEnter2D(Collision2D other) {
-        if ((isGrounded && !isSlamming && !pushingWall && started && rigi.velocity.x == 0) || 
-            (!isGrounded && !isSlamming && started && rigi.velocity.x == 0 && rigi.velocity.y == 0) || 
+        if ((isGrounded && !isSlamming && !pushingWall && started && rigi.linearVelocity.x == 0) || 
+            (!isGrounded && !isSlamming && started && rigi.linearVelocity.x == 0 && rigi.linearVelocity.y == 0) || 
             (!isGrounded && !isSlamming && started && transform.position.x == ghostPrevX && transform.position.y == ghostPrevY)){
             Debug.Log("Rare edge stuck! Moving slightly...");
             transform.position = new Vector3(transform.position.x + ghostCollisionAdd, transform.position.y + ghostCollisionAdd, transform.position.z);
