@@ -24,10 +24,10 @@ public class PauseMenu : MonoBehaviour
     }
 
     public void ToggleMenu(){
-        if (!changing){
+        if (!changing && !playerController.GetDead()){  // Do not pause if player is already dead!
             paused = !paused;
 
-            if (paused && !playerController.GetDead()){
+            if (paused){
                 previousTimeScale = Time.timeScale;
                 Time.timeScale = 0;
                 pausedText.SetActive(true);

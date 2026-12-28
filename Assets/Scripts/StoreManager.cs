@@ -10,6 +10,7 @@ public class StoreManager : MonoBehaviour
 
     public SkinLoader storeMole;
     //public GameObject Sparkles;   //Play sparkles over mole every time skin changed
+    public Sprite checkmarkSprite;  // Check next to selected skin for clarity
 
     public TextMeshProUGUI WormCount;
     
@@ -23,11 +24,14 @@ public class StoreManager : MonoBehaviour
     public TextMeshProUGUI RGBName;
     public Animator hintAnim;
 
+    private List<Image> lockSprites = new List<Image>();  // spriteRenderers for all corner locks, used to fill checkmark when selected
+
     void Start()
     {
         saveManager = GameObject.Find("SaveManager").GetComponent<SaveManager>();
 
         for (int i=0; i<SkinButtons.Length; i++){
+            SetSprite(i);
             SetButtonDetails(i);
         }
 
@@ -40,16 +44,14 @@ public class StoreManager : MonoBehaviour
         //Handle secret skin first
         if (index == 12){
             if (saveManager.state.secretBeaten){
-                saveManager.state.currentSkin = index;
-                SetNewSkin();
+                SetNewSkin(index);
                 AudioSource.PlayClipAtPoint(SelectSFX, Camera.main.transform.position, volume);
             } else {
                 AudioSource.PlayClipAtPoint(ErrorSFX, Camera.main.transform.position, volume);
                 hintAnim.SetBool("Open", true);
             }
         } else if (saveManager.IsSkinOwned(index)){  //If owned, change current skin. If not, check price vs current worm count. If enough, subtract worms & buy skin
-            saveManager.state.currentSkin = index;
-            SetNewSkin();
+            SetNewSkin(index);
             AudioSource.PlayClipAtPoint(SelectSFX, Camera.main.transform.position, volume);
         } else {
             int cost = int.Parse(SkinButtons[index].transform.Find("Price").gameObject.GetComponent<TextMeshProUGUI>().text);
@@ -57,10 +59,8 @@ public class StoreManager : MonoBehaviour
             if (saveManager.state.wormCount >= cost){
                 saveManager.UnlockSkin(index);
                 saveManager.state.wormCount -= cost;
-                saveManager.state.currentSkin = index;
-
-                saveManager.Save();
                 SetNewPurchase(index);
+                saveManager.Save();
                 AudioSource.PlayClipAtPoint(PurchaseSFX, Camera.main.transform.position, volume);
             } else {
                 AudioSource.PlayClipAtPoint(ErrorSFX, Camera.main.transform.position, volume);
@@ -73,27 +73,45 @@ public class StoreManager : MonoBehaviour
         if (index == 12){
             if (saveManager.state.secretBeaten){
                 RGBName.text = "RGB";
-                SkinButtons[index].transform.Find("Lock").gameObject.SetActive(false);
+                if (saveManager.state.currentSkin == index)
+                {
+                    lockSprites[index].enabled = true;
+                    lockSprites[index].sprite = checkmarkSprite;
+                } else
+                {
+                    lockSprites[index].enabled = false;
+                }
                 SkinButtons[index].transform.Find("Price").gameObject.SetActive(false);
                 SkinButtons[index].GetComponent<Image>().color = Color.white;
             } else {
                 RGBName.text = "???";
             }
         } else if (saveManager.IsSkinOwned(index)){
-            SkinButtons[index].transform.Find("Lock").gameObject.SetActive(false);
+            if (saveManager.state.currentSkin == index)
+            {
+                lockSprites[index].enabled = true;
+                lockSprites[index].sprite = checkmarkSprite;
+            } else
+            {
+                lockSprites[index].enabled = false;
+            }
             SkinButtons[index].transform.Find("Price").gameObject.SetActive(false);
 
             SkinButtons[index].GetComponent<Image>().color = Color.white;
         }
     }
 
-    private void SetNewSkin(){
+    private void SetNewSkin(int index){ // Swap checkmark sprite, save skin index, and update the shop mole
+        lockSprites[saveManager.state.currentSkin].enabled = false;
+        saveManager.state.currentSkin = index;
+        lockSprites[index].enabled = true;
+        lockSprites[index].sprite = checkmarkSprite;
         storeMole.UpdateSkin();
     }
 
     private void SetNewPurchase(int index){
         SetButtonDetails(index);
-        SetNewSkin();
+        SetNewSkin(index);
         SetNewWormCount();
     }
 
@@ -103,5 +121,10 @@ public class StoreManager : MonoBehaviour
 
     public void CloseHint(){
         hintAnim.SetBool("Open", false);
+    }
+
+    public void SetSprite(int index)    // Add Lock sprite to current sprite list to prevent repeated gameObject find calls
+    {
+        lockSprites.Add(SkinButtons[index].transform.Find("Lock").gameObject.GetComponent<Image>());
     }
 }
