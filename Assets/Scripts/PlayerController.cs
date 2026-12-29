@@ -131,6 +131,7 @@ public class PlayerController : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private ParticleSystem particleSystem;
     public Material silverMaterial;
+    public Material goldMaterial;
 
     //100m Secret Level Attributes
     private float speedMult100m = .002f;
@@ -180,6 +181,8 @@ public class PlayerController : MonoBehaviour
             lineRenderer.startColor = new Vector4(.65f, .65f, .65f, .6f);
             lineRenderer.endColor = new Vector4(.65f, .65f, .65f, 0);
         } else if (skinValue == 11){    //Gold
+            var rend = particleSystem.GetComponent<ParticleSystemRenderer>();
+            rend.material = goldMaterial;
             lineRenderer.startColor = new Vector4(.9f, .8f, .5f, .6f);
             lineRenderer.endColor = new Vector4(.9f, .8f, .5f, 0);
         } else {    //All other skins need particles turned off
@@ -323,6 +326,7 @@ public class PlayerController : MonoBehaviour
         if (!dead){
             Time.timeScale = 1;
             PlayAudio(deathSFX, false, deathSFXMod);
+            particleSystem.Stop();
             dead = true;
             anim.SetTrigger("Die");
 
@@ -612,6 +616,11 @@ public class PlayerController : MonoBehaviour
 
                 //Should add Anti-Slam prevention after very start of spring launch? Small counter to prevent launch momemtum accidently being stopped?
             } else if (other.tag == "End"){
+                if (SceneManager.GetActiveScene().name == "100m")   // If player beat 100m, unlock RGB skin and set it as active
+                {
+                    saveManager.state.secretBeaten = true;
+                    saveManager.state.currentSkin = 12;
+                }
                 saveManager.Save(); //Ensures tutorial worms saved
                 GameObject TransitionObj = Instantiate(transitionPrefab, new Vector3(transform.position.x + 10, transform.position.y, transform.position.z), Quaternion.identity);
                 TransitionObj.GetComponent<Transition>().SetValues("Title", transform.position.x - 3f, -40);

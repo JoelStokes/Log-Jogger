@@ -10,7 +10,7 @@ public class SaveState
     public int skinOwned = 0;
     public int currentSkin = 0;
 
-    public float sfxVolume = 1f;
-    public float musicVolume = 1f;
+    public float sfxVolume = .7f;
+    public float musicVolume = .7f;
     public bool secretBeaten = false;
 }

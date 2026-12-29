@@ -5336,6 +5336,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 850303837}
     - target: {fileID: 763926477786990761, guid: 11ec8cf8240efd147a7cc16ed2e50b55, type: 3}
+      propertyPath: goldMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: b077f2c321859d04a914b583493117d8, type: 2}
+    - target: {fileID: 763926477786990761, guid: 11ec8cf8240efd147a7cc16ed2e50b55, type: 3}
       propertyPath: trailRenderer
       value: 
       objectReference: {fileID: 864375066}

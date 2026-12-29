@@ -18,9 +18,9 @@ public class SkinLoader : MonoBehaviour
     4 Purple
     5 Orange
     6 Flannel
-    7 Robot / Suit
+    7 Suit
     8 Space
-    9 Naked
+    9 Naked // Replace this with something else? Is a naked mole rat that good?
     10 Silver
     11 Gold
     12 RGB Secret
