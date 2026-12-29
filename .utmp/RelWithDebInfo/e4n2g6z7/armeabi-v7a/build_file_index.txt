@@ -1,0 +1,2 @@
+C:\Users\joels\Documents\Github\Log-Jogger\Library\Bee\Android\Prj\Mono2x\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
+C:\Users\joels\Documents\Github\Log-Jogger\Library\Bee\Android\Prj\Mono2x\Gradle\unityLibrary\src\main\cpp\FramePacing\CMakeLists.txt

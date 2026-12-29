@@ -1,0 +1,5 @@
+C:/Users/joels/Documents/Github/Log-Jogger/.utmp/RelWithDebInfo/e4n2g6z7/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/joels/Documents/Github/Log-Jogger/.utmp/RelWithDebInfo/e4n2g6z7/armeabi-v7a/CMakeFiles/rebuild_cache.dir
+C:/Users/joels/Documents/Github/Log-Jogger/.utmp/RelWithDebInfo/e4n2g6z7/armeabi-v7a/FramePacing/CMakeFiles/swappywrapper.dir
+C:/Users/joels/Documents/Github/Log-Jogger/.utmp/RelWithDebInfo/e4n2g6z7/armeabi-v7a/FramePacing/CMakeFiles/edit_cache.dir
+C:/Users/joels/Documents/Github/Log-Jogger/.utmp/RelWithDebInfo/e4n2g6z7/armeabi-v7a/FramePacing/CMakeFiles/rebuild_cache.dir
