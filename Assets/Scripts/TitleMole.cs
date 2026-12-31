@@ -60,10 +60,6 @@ public class TitleMole : MonoBehaviour
         moleAnim.SetTrigger("Clicked");
         titleController.CodeClick(2);
         AudioSource.PlayClipAtPoint(moleSFX, Camera.main.transform.position, volume * moleSFXMod);
-
         zAnim.SetBool("Awake", true);
-        for(int i=0; i<3; i++){
-            Zs[i].color = new Vector4(1,1,1,0);
-        }
     }
 }
